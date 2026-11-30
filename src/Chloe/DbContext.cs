@@ -36,8 +36,13 @@ namespace Chloe
         /// <summary>
         /// 是否启用分片功能。
         /// </summary>
-        public bool ShardingEnabled { get; set; } = true;
+        public bool EnableSharding { get; set; } = true;
         public ShardingOptions ShardingOptions { get; private set; } = new ShardingOptions();
+
+        /// <summary>
+        /// 是否启用查询计划缓存。
+        /// </summary>
+        public bool EnableQueryPlanCache { get; set; } = true;
 
         public IDbContextProviderFactory DbContextProviderFactory { get; private set; }
         public DbContextButler Butler { get; private set; }
@@ -69,7 +74,7 @@ namespace Chloe
 
         protected IDbContextProvider GetDbContextProvider(Type entityType)
         {
-            if (!this.ShardingEnabled)
+            if (!this.EnableSharding)
             {
                 return this.DefaultDbContextProvider;
             }
@@ -97,8 +102,10 @@ namespace Chloe
         {
             DbContext dbContext = this.CloneImpl();
 
-            dbContext.ShardingEnabled = this.ShardingEnabled;
+            dbContext.EnableSharding = this.EnableSharding;
             dbContext.ShardingOptions.MaxConnectionsPerDataSource = this.ShardingOptions.MaxConnectionsPerDataSource;
+
+            dbContext.EnableQueryPlanCache = this.EnableQueryPlanCache;
 
             foreach (var entityQueryFilterKV in this.Butler.QueryFilters)
             {
