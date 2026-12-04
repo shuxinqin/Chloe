@@ -6,7 +6,7 @@ using Xunit;
 namespace Chloe.SonnetDB.Tests;
 
 /// <summary>
-/// These tests validate the repaired 5.0 database contracts through the complete provider.
+/// These tests validate the repaired SonnetDB 5.2 database contracts through the complete provider.
 /// Explicit legacy DATETIME and unsupported lock boundaries remain separate assertions.
 /// </summary>
 [Trait("Category", "ReleaseContract")]

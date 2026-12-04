@@ -1,6 +1,6 @@
-# SonnetDB provider: 5.0 contracts
+# SonnetDB provider: 5.2 contracts
 
-`Chloe.SonnetDB` uses SonnetDB's native ADO.NET driver. The verified database dependency is **SonnetDB 5.0.0** on .NET 10, with matching Core/Protocol and Server artifacts. Other compiled Chloe target frameworks do not establish an older-runtime SonnetDB installation.
+`Chloe.SonnetDB` uses SonnetDB's native ADO.NET driver. The verified database dependency is **SonnetDB 5.2.0** on .NET 10, with matching Core/Protocol and Server artifacts. Other compiled Chloe target frameworks do not establish an older-runtime SonnetDB installation.
 
 ```csharp
 var factory = new DbConnectionFactory(() =>
@@ -12,7 +12,7 @@ Use `Protocol=rest` or `Protocol=frame-http2` with the Server's matching endpoin
 
 ## Capability matrix
 
-| Existing Chloe capability | 5.0 provider mapping |
+| Existing Chloe capability | 5.2 provider mapping |
 | --- | --- |
 | Entity/expression CRUD, async, identity-only insertion | Native INSERT/SELECT/UPDATE/DELETE and RETURNING; command/context interceptors remain observable |
 | Bounded batching and transactions | Existing parameter/batch limits, outer-transaction behavior and complete failed-batch rollback |
@@ -45,4 +45,4 @@ Use `Protocol=rest` or `Protocol=frame-http2` with the Server's matching endpoin
 
 The SonnetDB-specific test project is `tests/Chloe.SonnetDB.Tests`. Its release-contract tests assert the repaired positive behavior, native constraints and explicit unsupported boundaries. Set `CHLOE_SONNETDB_CONNECTION_STRING` for a real remote Server, and run the complete project in embedded, REST and explicit HTTP/2 modes. Inspect TRX counts so a missing test adapter or skipped test cannot count as a passing gate.
 
-The provider uses matching Chloe core/provider source versions of at least 5.57 and depends on the core rollback/session cleanup included by this PR. The core and adapter must be released together with compatible version metadata; the already published core does not acquire those additional rollback changes from the provider alone. The final release version is assigned when those core changes ship. Upstream merge, stable NuGet publication and public-package consumer verification remain distinct release gates.
+The provider uses matching Chloe core/provider source versions of at least 5.57 and depends on the core rollback/session cleanup included by this PR. The core and adapter must be released together with compatible version metadata; the already published core does not acquire those additional rollback changes from the provider alone. The final release version is assigned when those core changes ship. The SonnetDB dependency is verified against the current public 5.2.0 package. Upstream merge, stable NuGet publication and public-package consumer verification remain distinct release gates.
