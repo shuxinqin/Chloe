@@ -74,6 +74,9 @@ namespace Chloe.SonnetDB.DDL
             Utils.EnsureSupportedMappingType(property.PropertyType);
             if (property.PropertyType.GetUnderlyingType() == typeof(string) && property.Column.Size != null)
             {
+                if (property.TryGetAnnotation(typeof(DataTypeAttribute), out var dataTypeAnnotation)
+                    && string.Equals(((DataTypeAttribute)dataTypeAnnotation).Name, "JSON", StringComparison.OrdinalIgnoreCase))
+                    throw new NotSupportedException("A JSON column cannot also declare Column.Size.");
                 if (property.Column.Size <= 0) throw new NotSupportedException("SonnetDB STRING length must be positive.");
                 return "STRING(" + property.Column.Size.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
             }

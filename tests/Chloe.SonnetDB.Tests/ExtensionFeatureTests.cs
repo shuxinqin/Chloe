@@ -100,6 +100,12 @@ public class ExtensionFeatureTests : TestDatabase
         Assert.Equal(2, createStatements.Count);
         Assert.All(createStatements, a => Assert.Contains("\"Value\" JSON", a.Sql, StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void Json_type_with_explicit_size_is_rejected()
+    {
+        Assert.Throws<NotSupportedException>(() => CreateTable<SizedJsonRow>());
+    }
 }
 
 [Table("InterceptedRows")]
@@ -125,6 +131,15 @@ public class FluentJsonRow
 {
     [Column(IsPrimaryKey = true), AutoIncrement]
     public int Id { get; set; }
+    public string Value { get; set; } = "";
+}
+
+[Table("SizedJsonRows")]
+public class SizedJsonRow
+{
+    [Column(IsPrimaryKey = true), AutoIncrement]
+    public int Id { get; set; }
+    [Column(Size = 8), DataType("JSON")]
     public string Value { get; set; } = "";
 }
 

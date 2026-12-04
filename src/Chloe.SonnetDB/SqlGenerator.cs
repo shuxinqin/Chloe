@@ -175,6 +175,14 @@ namespace Chloe.SonnetDB
             return type == typeof(ulong);
         }
 
+        static bool IsSequenceExpression(DbExpression expression)
+        {
+            if (expression is DbConvertExpression convert)
+                return IsSequenceExpression(convert.Operand);
+            return expression is DbMethodCallExpression method
+                && string.Equals(method.Method.Name, nameof(Sql.NextValueForSequence), StringComparison.Ordinal);
+        }
+
         public override DbExpression VisitSubtract(DbSubtractExpression exp)
         {
             Utils.EnsureSupportedMappingType(exp.Type);
@@ -187,6 +195,8 @@ namespace Chloe.SonnetDB
             bool integer = resultType == typeof(byte) || resultType == typeof(sbyte) || resultType == typeof(short) || resultType == typeof(ushort) || resultType == typeof(int) || resultType == typeof(uint) || resultType == typeof(long);
             if (resultType == typeof(ulong))
             {
+                if (IsSequenceExpression(exp.Left) || IsSequenceExpression(exp.Right))
+                    throw new NotSupportedException("SonnetDB cannot safely repeat a sequence expression in UInt64 division.");
                 this.SqlBuilder.Append("((");
                 new DbConvertExpression(typeof(decimal), exp.Left).Accept(this);
                 this.SqlBuilder.Append(" - (");
@@ -262,6 +272,8 @@ namespace Chloe.SonnetDB
             Type sourceType = exp.Operand.Type.GetUnderlyingType();
             if (exp.Type.GetUnderlyingType() == typeof(ulong) && (sourceType == typeof(float) || sourceType == typeof(double) || sourceType == typeof(decimal)))
             {
+                if (IsSequenceExpression(exp.Operand))
+                    throw new NotSupportedException("SonnetDB cannot safely repeat a sequence expression in a UInt64 conversion.");
                 this.SqlBuilder.Append("(");
                 new DbConvertExpression(typeof(decimal), exp.Operand).Accept(this);
                 this.SqlBuilder.Append(" - (");

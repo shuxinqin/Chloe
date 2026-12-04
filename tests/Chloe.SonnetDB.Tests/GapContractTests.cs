@@ -1,6 +1,10 @@
+using Chloe;
 using Chloe.Annotations;
+using Chloe.Exceptions;
+using Chloe.SonnetDB;
 using Chloe.Infrastructure;
 using System.Data;
+using SonnetDB.Data;
 using Xunit;
 
 namespace Chloe.SonnetDB.Tests;
@@ -27,6 +31,22 @@ public class GapContractTests : TestDatabase
     }
 
     [Fact]
+    public void Sequence_mapped_expression_insert_rejects_explicit_value()
+    {
+        CreateTable<SequenceRow>();
+        Assert.Throws<ChloeException>(() => Context.Insert(() => new SequenceRow { Id = 99 }));
+    }
+
+    [Fact]
+    public void UInt64_sequence_expression_is_rejected_before_repeated_evaluation()
+    {
+        CreateTable<SequenceRow>();
+        Assert.Throws<NotSupportedException>(() => Context.Query<SequenceRow>()
+            .Select(_ => Sql.NextValueForSequence<ulong>("SequenceRows_Id", null) / 2UL)
+            .First());
+    }
+
+    [Fact]
     [Trait("Issue", "https://github.com/IoTSharp/SonnetDB/issues/232")]
     public void Schema_mapping_uses_qualified_relational_identity()
     {
@@ -45,6 +65,38 @@ public class GapContractTests : TestDatabase
         try { Assert.Equal(4, Context.Query<Row>(LockType.UpdLock).ToList().Count); }
         finally { Context.Session.RollbackTransaction(); }
         Assert.Throws<NotSupportedException>(() => Context.Query<Row>(LockType.NoLock).ToList());
+    }
+
+    [Fact]
+    public async Task Update_lock_blocks_competing_connection_until_rollback()
+    {
+        SeedRows();
+        string connectionString = Environment.GetEnvironmentVariable("CHLOE_SONNETDB_CONNECTION_STRING")
+            ?? $"Data Source={DatabaseDirectory}";
+        using var lockedContext = new SonnetDBContext(() => new SndbConnection(connectionString));
+        using var competingContext = new SonnetDBContext(() => new SndbConnection(connectionString));
+        competingContext.Session.CommandTimeout = 1;
+        lockedContext.Session.BeginTransaction(IsolationLevel.ReadCommitted);
+        _ = lockedContext.Query<Row>(LockType.UpdLock).First();
+
+        Task<int> updateTask = competingContext.UpdateAsync<Row>(a => a.Id == 1, a => new Row { Name = "competing" });
+        await Task.Delay(300);
+        bool completedBeforeRelease = updateTask.IsCompleted;
+        Exception? blockedException = completedBeforeRelease
+            ? await Record.ExceptionAsync(() => updateTask)
+            : null;
+        if (completedBeforeRelease)
+            Assert.NotNull(blockedException);
+
+        lockedContext.Session.RollbackTransaction();
+        if (!completedBeforeRelease)
+        {
+            Task completed = await Task.WhenAny(updateTask, Task.Delay(TimeSpan.FromSeconds(5)));
+            Assert.Same(updateTask, completed);
+            Assert.Equal(1, await updateTask);
+        }
+
+        Assert.Equal(1, await competingContext.UpdateAsync<Row>(a => a.Id == 1, a => new Row { Name = "after rollback" }));
     }
 
     [Fact]

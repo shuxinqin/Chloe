@@ -202,6 +202,9 @@ namespace Chloe.SonnetDB
                 if (propertyDescriptor.IsAutoIncrement)
                     throw new ChloeException(string.Format("Could not insert value into the identity column '{0}'.", propertyDescriptor.Column.Name));
 
+                if (propertyDescriptor.HasSequence())
+                    throw new ChloeException(string.Format("Could not insert value into the sequence column '{0}'.", propertyDescriptor.Column.Name));
+
                 if (propertyDescriptor.IsPrimaryKey)
                 {
                     object val = ExpressionEvaluator.Evaluate(kv.Value);
