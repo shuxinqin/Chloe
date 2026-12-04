@@ -32,7 +32,7 @@ using var context = new SonnetDBContext(
     () => new SndbConnection("Data Source=./chloe-data"));
 ```
 
-驱动使用 `SonnetDB` NuGet 包（程序集与命名空间为 `SonnetDB.Data`）。当前适配面向已发布的 `5.2.0`，实际驱动要求 .NET 10；适配程序集本身保持与现有 provider 相同的目标框架。SonnetDB 5.2.0 的嵌入式回归已取得 101/101 通过，远程 REST 与 Frame HTTP/2、公开 Chloe 包发布和干净机器消费者验收仍分别记录。能力与边界见 [SonnetDB 能力清单](docs/sonnetdb-support.md)，旧版本验证保留在[测试说明](tests/Chloe.SonnetDB.Tests/README.md)的历史章节。
+驱动使用 `SonnetDB` NuGet 包（程序集与命名空间为 `SonnetDB.Data`）。当前适配面向已发布的 `5.2.0`，实际驱动要求 .NET 10；适配程序集本身保持与现有 provider 相同的目标框架。SonnetDB 5.2.0 的嵌入式回归已取得 105/105 通过，远程 REST 与 Frame HTTP/2、公开 Chloe 包发布和干净机器消费者验收仍分别记录。能力与边界见 [SonnetDB 能力清单](docs/sonnetdb-support.md)，旧版本验证保留在[测试说明](tests/Chloe.SonnetDB.Tests/README.md)的历史章节。
 
 # Usage
 * **Entity**

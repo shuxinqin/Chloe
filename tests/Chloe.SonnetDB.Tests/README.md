@@ -8,13 +8,13 @@ dotnet test tests/Chloe.SonnetDB.Tests/Chloe.SonnetDB.Tests.csproj -c Release
 
 默认使用独立嵌入式目录；设置 `CHLOE_SONNETDB_CONNECTION_STRING` 可运行相同完整套件，分别指定 `Protocol=rest` 和 `Protocol=frame-http2` 及匹配的服务端口。远程数据库应专用于验收，测试会创建、删除固定名称的表。本机服务设置 `NO_PROXY=127.0.0.1,localhost`。
 
-2026-12-04 的当前包复验使用公开 SonnetDB 5.2.0，未使用本地 SonnetDB 源码引用或 mock；嵌入式模式 **101/101 通过、0 失败、0 跳过**。必须检查实际 TRX 计数、加载的包与 Server 身份；测试适配器未发现测试或仅有进程退出 0 都不能算通过。远程 REST 与 Frame HTTP/2 模式需要匹配的运行中 Server，公开 Chloe 包消费者仍需独立验收。
+2026-12-05 的当前包复验使用公开 SonnetDB 5.2.0，未使用本地 SonnetDB 源码引用或 mock；嵌入式模式 **105/105 通过、0 失败、0 跳过**。必须检查实际 TRX 计数、加载的包与 Server 身份；测试适配器未发现测试或仅有进程退出 0 都不能算通过。远程 REST 与 Frame HTTP/2 模式需要匹配的运行中 Server，公开 Chloe 包消费者仍需独立验收。
 
 2026-11-03 的 5.0 候选验证和 2026-11-04 的 Chloe 5.57 三模式验证保留为历史证据，绑定候选提交 `455bf3b5`，不作为当前 5.2.0 完成度的唯一依据。
 
-2026-11-04 已合并上游 Chloe 5.57 源码（`e52d633f`），保留本 PR 的事务失败回滚清理；完整三模式重新取得 **101/101、0 失败、0 跳过**，两个查询过滤器回归现为正向断言。该轮仍绑定 SonnetDB `455bf3b5` 候选及匹配 Server，后续最终发行提交和公开包需要独立复验。
+2026-11-04 已合并上游 Chloe 5.57 源码（`e52d633f`），保留本 PR 的事务失败回滚清理；完整三模式重新取得 **101/101、0 失败、0 跳过**，两个查询过滤器回归现为正向断言。该轮仍绑定 SonnetDB `455bf3b5` 候选及匹配 Server，后续最终发行提交和公开包需要独立复验。当前 PR 分支已同步 Chloe 5.59 master。
 
-上游 Chloe 5.57 已修复 #434。当前两个 `Category=FrameworkRegression` 测试分别在 SonnetDB 和真实 SQLite 上要求已缓存的查询立即遵守新过滤器；旧 5.56 的两个缺陷现状断言已由正向回归取代。其余测试覆盖原生正向行为与明确不支持的边界，不能把全部计数宣传为正向功能数。`GapContractTests.cs` 沿用已有文件名，当前内容已经验证 5.2 修复后的正向行为；旧 4.0 的拒绝/缺陷断言只作为下面的历史证据。
+上游 Chloe 5.59 已修复 #434。当前两个 `Category=FrameworkRegression` 测试分别在 SonnetDB 和真实 SQLite 上要求已缓存的查询立即遵守新过滤器；旧 5.56 的两个缺陷现状断言已由正向回归取代。其余测试覆盖原生正向行为与明确不支持的边界，不能把全部计数宣传为正向功能数。`GapContractTests.cs` 沿用已有文件名，当前内容已经验证 5.2 修复后的正向行为；旧 4.0 的拒绝/缺陷断言只作为下面的历史证据。
 
 新 DateTime 映射使用 DATETIME2 并保留 100ns ticks；显式 legacy DATETIME 继续采用毫秒合同，拒绝丢失精度的绑定。Decimal、schema、sequence、持续时长、注释等当前能力见 5.2 清单。NoLock、复杂来源 UpdLock、部分隔离级别及 schema-qualified sequence 仍有明确限制。
 
