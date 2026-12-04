@@ -29,6 +29,32 @@ namespace Chloe.Query
                 return Expression.MakeMemberAccess(Expression.Constant(slot, slotType), slotType.GetProperty(nameof(VariableSlot<int>.Value)));
             }
 
+            /*
+             * 处理 QueryObjectExpressionTransformer 中对子查询的包装（在 QueryObjectExpressionTransformer.MakeWrapper 方法里）
+            var q = DbContext.Query<Person>();
+            for (int i = 0; i < 10; i++)
+            {
+                var age = i;
+                var subQuery = q.Where(a => a.Age.Value == age);
+
+                var a = q.Select(a => new
+                {
+                    s = subQuery.Sum(y => y.Id)  //处理这种在子查询中的 subQuery
+                }).ToList();
+
+                var a1 = q.Select(a => new
+                {
+                    s = subQuery.Sum(y => y.Id)
+                }).ToList();
+            }
+             */
+            QueryExpression innerQuery = node.Value as QueryExpression;
+            if (innerQuery != null)
+            {
+                QueryExpression replaced = innerQuery.Accept(this);
+                return Expression.Constant(replaced, node.Type);
+            }
+
             return base.VisitConstant(node);
         }
     }

@@ -28,6 +28,22 @@ namespace Chloe.Query.Internals
 
         DbCommandFactor GenerateCommandFactor()
         {
+            DbCommandFactor commandFactor;
+
+            if (this._queryContext.DbContextProvider.Context.EnableQueryPlanCache)
+            {
+                commandFactor = this.GenerateCommandFactorWithQueryPlanCache();
+            }
+            else
+            {
+                commandFactor = this.GenerateCommandFactorWithoutQueryPlanCache();
+            }
+
+            return commandFactor;
+        }
+
+        DbCommandFactor GenerateCommandFactorWithQueryPlanCache()
+        {
             QueryExpression queryExpression = LambdaVariableWrapperExpressionTransformer.Transform(this._query.QueryExpression);
             queryExpression = QueryObjectExpressionTransformer.Transform(queryExpression);
 
@@ -65,7 +81,7 @@ namespace Chloe.Query.Internals
         }
 
 
-        DbCommandFactor GenerateCommandFactorWithoutCache()
+        DbCommandFactor GenerateCommandFactorWithoutQueryPlanCache()
         {
             QueryExpression queryExpression = LambdaVariableWrapperExpressionTransformer.Transform(this._query.QueryExpression);
             queryExpression = QueryObjectExpressionTransformer.Transform(queryExpression);
