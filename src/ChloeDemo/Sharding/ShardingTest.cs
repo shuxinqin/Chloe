@@ -112,7 +112,7 @@ namespace ChloeDemo.Sharding
              * 注：需要手动建库
              */
             using DbContext dbContext = this.CreateInitDataDbContext(year);
-            dbContext.ShardingEnabled = false;
+            dbContext.EnableSharding = false;
 
 
             for (int month = 1; month <= 12; month++)
